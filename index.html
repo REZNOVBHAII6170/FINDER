@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Flash — a modern flashcard app for mastering formulas." />
+  <title>Flash · Formula Learning</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>" />
+</head>
+<body>
+  <!-- ======== App shell ======== -->
+  <div class="app" id="app">
+
+    <!-- Sidebar (desktop) -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <span class="brand-icon">⚡</span>
+        <span class="brand-name">Flash</span>
+      </div>
+      <nav class="sidebar-nav" aria-label="Main navigation">
+        <button class="nav-item active" data-page="dashboard" aria-current="page">
+          <span class="nav-icon">🏠</span><span class="nav-label">Dashboard</span>
+        </button>
+        <button class="nav-item" data-page="formulas">
+          <span class="nav-icon">📐</span><span class="nav-label">Formulas</span>
+        </button>
+        <button class="nav-item" data-page="study">
+          <span class="nav-icon">🧠</span><span class="nav-label">Study</span>
+        </button>
+        <button class="nav-item" data-page="progress">
+          <span class="nav-icon">📊</span><span class="nav-label">Progress</span>
+        </button>
+      </nav>
+      <div class="sidebar-footer">
+        <button class="theme-toggle" id="themeToggle" title="Toggle dark mode" aria-label="Toggle dark mode">
+          <span id="themeToggleIcon">🌙</span>
+          <span class="nav-label" id="themeToggleText">Dark mode</span>
+        </button>
+        <p class="sidebar-tag">Learn smarter, every day.</p>
+      </div>
+    </aside>
+
+    <!-- Mobile top bar -->
+    <header class="topbar">
+      <div class="topbar-brand">
+        <span class="brand-icon">⚡</span><span class="brand-name">Flash</span>
+      </div>
+      <button class="icon-btn" id="sidebarToggle" aria-label="Open navigation">☰</button>
+    </header>
+
+    <!-- Mobile slide-in nav -->
+    <div class="mobile-nav-backdrop" id="navBackdrop" hidden></div>
+    <nav class="mobile-nav" id="mobileNav" aria-label="Mobile navigation">
+      <button class="nav-item" data-page="dashboard"><span class="nav-icon">🏠</span><span class="nav-label">Dashboard</span></button>
+      <button class="nav-item" data-page="formulas"><span class="nav-icon">📐</span><span class="nav-label">Formulas</span></button>
+      <button class="nav-item" data-page="study"><span class="nav-icon">🧠</span><span class="nav-label">Study</span></button>
+      <button class="nav-item" data-page="progress"><span class="nav-icon">📊</span><span class="nav-label">Progress</span></button>
+    </nav>
+
+    <!-- ======== Main content pages ======== -->
+    <main class="main" id="main">
+
+      <!-- ======== Dashboard ======== -->
+      <section class="page active" id="page-dashboard">
+        <div class="page-head">
+          <div>
+            <h1 id="welcomeTitle">Welcome back 👋</h1>
+            <p class="page-sub" id="welcomeSub">Ready to master some formulas today?</p>
+          </div>
+          <button class="btn btn-primary btn-lg" id="quickStudyBtn">▶ Start studying</button>
+        </div>
+
+        <div class="stat-grid">
+          <article class="card stat-card">
+            <div class="stat-icon si-purple">📐</div>
+            <div><p class="stat-value" id="statTotal">0</p><p class="stat-label">Saved formulas</p></div>
+          </article>
+          <article class="card stat-card">
+            <div class="stat-icon si-green">✅</div>
+            <div><p class="stat-value" id="statMastered">0</p><p class="stat-label">Mastered</p></div>
+          </article>
+          <article class="card stat-card">
+            <div class="stat-icon si-orange">🔥</div>
+            <div><p class="stat-value" id="statStreak">0</p><p class="stat-label">Day streak</p></div>
+          </article>
+          <article class="card stat-card">
+            <div class="stat-icon si-blue">📈</div>
+            <div><p class="stat-value" id="statProgress">0%</p><p class="stat-label">Learning progress</p></div>
+          </article>
+        </div>
+
+        <div class="dash-grid">
+          <article class="card">
+            <div class="card-head">
+              <h2>Learning progress</h2>
+              <span class="pill" id="progressPill">0 / 0</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" id="dashProgressFill" style="width:0%"></div></div>
+            <p class="muted" id="dashProgressText">Master formulas in Study mode to grow your progress.</p>
+          </article>
+
+          <article class="card">
+            <div class="card-head">
+              <h2>Recently added</h2>
+              <button class="btn btn-ghost btn-sm" data-goto="formulas">View all</button>
+            </div>
+            <div id="recentList"></div>
+          </article>
+
+          <article class="card tip-card">
+            <div class="card-head"><h2>💡 Daily tip</h2></div>
+            <p id="dailyTip" class="tip-text">Consistency beats intensity. A few focused minutes each day builds lasting memory.</p>
+            <button class="btn btn-outline btn-sm" id="newTipBtn">New tip</button>
+          </article>
+        </div>
+      </section>
+
+      <!-- ======== Formulas ======== -->
+      <section class="page" id="page-formulas">
+        <div class="page-head">
+          <div>
+            <h1>Formula Library</h1>
+            <p class="page-sub">Add, edit, and organize your formulas.</p>
+          </div>
+          <button class="btn btn-primary" id="addFormulaBtn">＋ Add formula</button>
+        </div>
+
+        <div class="filter-row">
+          <input type="search" class="input search-input" id="searchInput" placeholder="Search formulas…" aria-label="Search formulas" />
+          <select class="input select" id="subjectFilter" aria-label="Filter by subject">
+            <option value="all">All subjects</option>
+          </select>
+        </div>
+
+        <div id="formulaList" class="formula-grid"></div>
+      </section>
+
+      <!-- ======== Study ======== -->
+      <section class="page" id="page-study">
+        <div class="page-head">
+          <div>
+            <h1>Study Mode</h1>
+            <p class="page-sub">Recall first, then flip. One card at a time.</p>
+          </div>
+          <div class="btn-row">
+            <select class="input select" id="studySubjectFilter" aria-label="Choose subject to study">
+              <option value="all">All subjects</option>
+            </select>
+            <button class="btn btn-outline" id="shuffleBtn">🔀 Shuffle</button>
+          </div>
+        </div>
+
+        <!-- Study setup (empty / pre-session) -->
+        <div id="studySetup" class="card empty-state">
+          <span class="empty-icon">🧠</span>
+          <h3 id="studySetupTitle">Ready to study?</h3>
+          <p id="studySetupText">Launch a session to flip through your flashcards.</p>
+          <button class="btn btn-primary" id="startSessionBtn">▶ Start session</button>
+        </div>
+
+        <!-- Study session -->
+        <div id="studySession" hidden>
+          <div class="session-top">
+            <span class="pill" id="sessionCounter">1 / 1</span>
+            <div class="progress-bar slim"><div class="progress-fill" id="sessionProgress" style="width:0%"></div></div>
+            <span class="pill pill-soft" id="sessionTag">—</span>
+          </div>
+
+          <div class="flashcard-wrap">
+            <button class="flip-zone" id="flipZone" aria-label="Flip flashcard">
+              <div class="flashcard" id="flashcard">
+                <div class="flashcard-face flashcard-front">
+                  <p class="card-kicker">Recall this formula</p>
+                  <h2 class="flashcard-title" id="cardName">—</h2>
+                  <p class="flashcard-subject" id="cardSubject">—</p>
+                  <p class="flip-hint">Tap to reveal the answer</p>
+                </div>
+                <div class="flashcard-face flashcard-back">
+                  <p class="card-kicker">Answer</p>
+                  <p class="flashcard-formula" id="cardFormula">—</p>
+                  <p class="flashcard-explanation" id="cardExplanation">—</p>
+                </div>
+              </div>
+            </button>
+          </div>
+
+          <div class="session-controls">
+            <button class="btn btn-outline" id="prevBtn">← Previous</button>
+            <button class="btn btn-primary" id="revealBtn">Flip card</button>
+            <button class="btn btn-outline" id="nextBtn">Next →</button>
+          </div>
+
+          <div class="session-actions">
+            <p class="muted small">How did you do?</p>
+            <div class="btn-row">
+              <button class="btn btn-need" id="needBtn">😐 Need more practice</button>
+              <button class="btn btn-got" id="gotBtn">😄 Got it</button>
+            </div>
+            <div class="btn-row margin-top">
+              <button class="btn btn-outline btn-sm" id="reviseModeBtn">🔁 Review difficult</button>
+              <button class="btn btn-outline btn-sm" id="masteredOnlyBtn">✅ Review mastered</button>
+              <button class="btn btn-danger-outline btn-sm" id="endSessionBtn">End session</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======== Progress ======== -->
+      <section class="page" id="page-progress">
+        <div class="page-head">
+          <div>
+            <h1>Your Progress</h1>
+            <p class="page-sub">A snapshot of everything you've learned.</p>
+          </div>
+          <button class="btn btn-outline" id="resetProgressBtn">Reset progress</button>
+        </div>
+
+        <div class="dash-grid">
+          <article class="card">
+            <div class="card-head"><h2>Mastered vs learning</h2></div>
+            <canvas id="progressChart" width="560" height="260" aria-label="Mastered versus unmastered chart"></canvas>
+            <div class="legend">
+              <span><i class="dot dot-mastered"></i> Mastered <b id="legendMastered">0</b></span>
+              <span><i class="dot dot-learning"></i> Learning <b id="legendLearning">0</b></span>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-head"><h2>Stats</h2></div>
+            <ul class="stat-list">
+              <li><span>Total formulas</span><b id="pTotal">0</b></li>
+              <li><span>Mastered</span><b id="pMastered">0</b></li>
+              <li><span>Learning</span><b id="pLearning">0</b></li>
+              <li><span>In revision list</span><b id="pRevision">0</b></li>
+              <li><span>Cards reviewed (all time)</span><b id="pReviewed">0</b></li>
+              <li><span>Study sessions completed</span><b id="pSessions">0</b></li>
+              <li><span>Daily streak</span><b id="pStreak">0 days</b></li>
+              <li><span>Progress</span><b id="pPercent">0%</b></li>
+            </ul>
+          </article>
+
+          <article class="card">
+            <div class="card-head"><h2>By subject</h2></div>
+            <div id="subjectBreakdown"></div>
+          </article>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ======== Formula modal (add / edit) ======== -->
+  <div class="modal-backdrop" id="modalBackdrop" hidden>
+    <div class="modal card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="card-head">
+        <h2 id="modalTitle">Add formula</h2>
+        <button class="icon-btn" id="modalClose" aria-label="Close dialog">✕</button>
+      </div>
+      <form id="formulaForm" novalidate>
+        <input type="hidden" id="formulaId" />
+        <label class="field">
+          <span>Name</span>
+          <input type="text" class="input" id="fName" required maxlength="60" placeholder="e.g. Quadratic Formula" />
+        </label>
+        <label class="field">
+          <span>Mathematical expression</span>
+          <input type="text" class="input" id="fFormula" required maxlength="140" placeholder="e.g. x = (−b ± √(b² − 4ac)) / 2a" />
+        </label>
+        <div class="field-row">
+          <label class="field">
+            <span>Subject</span>
+            <select class="input" id="fSubject" required>
+              <option value="Mathematics">Mathematics</option>
+              <option value="Physics">Physics</option>
+              <option value="Chemistry">Chemistry</option>
+              <option value="Biology">Biology</option>
+              <option value="Computer Science">Computer Science</option>
+              <option value="Other">Other</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Explanation (what it means)</span>
+            <input type="text" class="input" id="fExplanation" maxlength="300" placeholder="e.g. Solves any quadratic equation for x" />
+          </label>
+        </div>
+        <p class="form-error" id="formError" hidden>Please fill in a name and an expression.</p>
+        <div class="btn-row end">
+          <button type="button" class="btn btn-outline" id="modalCancel">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="modalSave">Save formula</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======== Confirm delete modal ======== -->
+  <div class="modal-backdrop" id="confirmBackdrop" hidden>
+    <div class="modal modal-sm card" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle">
+      <h2 id="confirmTitle">Delete formula?</h2>
+      <p class="muted" id="confirmText">This can't be undone.</p>
+      <div class="btn-row end margin-top">
+        <button class="btn btn-outline" id="confirmCancel">Cancel</button>
+        <button class="btn btn-danger" id="confirmOk">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======== Toast notifications ======== -->
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
